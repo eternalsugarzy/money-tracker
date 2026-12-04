@@ -1,8 +1,18 @@
-# 💰 SUFIKER+ (Sugarzy Finance Tracker) — iOS Edition
+<div align="center">
+  <img src="assets/icon.png" alt="Logo SUFIKER+" width="180"/>
 
-> **Aplikasi Mobile iOS Pencatatan & Pengelolaan Keuangan Pribadi dengan Desain Neo-Brutalism, Built-in Calculator, Multi-Account, Offline SQLite, & Dukungan Multi-Bahasa (ID/EN).**  
-> **Versi: 1.5.0 (Latest Release)**  
-> **Dibuat dengan ❤️ oleh Irwan Firmanto ([@eternalsugarzy](https://github.com/eternalsugarzy))**
+  # 💰 SUFIKER+ (Sugarzy Finance Tracker) — iOS Edition
+  **Aplikasi Mobile iOS Pencatatan & Pengelolaan Keuangan Pribadi dengan Desain Neo-Brutalism, Built-in Calculator, Multi-Account, Offline SQLite, & Dukungan Multi-Bahasa (ID/EN).**
+
+  [![Expo SDK](https://img.shields.io/badge/Expo_SDK-58-000020?style=for-the-badge&logo=expo&logoColor=white)](https://expo.dev)
+  [![React Native](https://img.shields.io/badge/React_Native-0.88-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactnative.dev)
+  [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+  [![SQLite](https://img.shields.io/badge/SQLite-Offline-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org)
+  [![iOS](https://img.shields.io/badge/iOS-Expo_Go-000000?style=for-the-badge&logo=apple&logoColor=white)](https://expo.dev/go)
+
+  **Versi: 1.5.0 (Latest Release)**
+  Dibuat dengan ❤️ oleh Irwan Firmanto ([@eternalsugarzy](https://github.com/eternalsugarzy))
+</div>
 
 ---
 
@@ -89,7 +99,7 @@
 
 ## 🛠️ Tech Stack & Dependencies
 
-- **Framework**: React Native 0.81 (Expo SDK 54)
+- **Framework**: React Native 0.88 (Expo SDK 58) · React 19.3
 - **Bahasa**: TypeScript
 - **Database Lokal**: `expo-sqlite` (SQLite 3 dengan WAL Mode)
 - **Navigasi**: `@react-navigation/native`, `@react-navigation/bottom-tabs`, `@react-navigation/native-stack`
