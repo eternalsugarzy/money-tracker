@@ -6,14 +6,27 @@ type DB = Awaited<ReturnType<typeof getDatabase>>;
 
 // Permanently remember a transaction note so it stays available as a
 // suggestion forever, even if the transaction itself is later deleted.
+// Notes that differ only by letter case or extra spaces are merged into
+// the first-seen variant instead of creating duplicates.
 async function rememberNote(db: DB, note?: string | null): Promise<void> {
-  const trimmed = note?.trim();
-  if (!trimmed) return;
-  await db.runAsync(
-    `INSERT INTO note_suggestions (note, last_used_at) VALUES (?, ?)
-     ON CONFLICT(note) DO UPDATE SET last_used_at = excluded.last_used_at`,
-    [trimmed, new Date().toISOString()]
+  const normalized = note?.trim().replace(/\s+/g, ' ');
+  if (!normalized) return;
+  const now = new Date().toISOString();
+  const existing = await db.getFirstAsync<{ note: string }>(
+    `SELECT note FROM note_suggestions WHERE LOWER(note) = LOWER(?)`,
+    [normalized]
   );
+  if (existing) {
+    await db.runAsync(
+      `UPDATE note_suggestions SET last_used_at = ? WHERE note = ?`,
+      [now, existing.note]
+    );
+  } else {
+    await db.runAsync(
+      `INSERT INTO note_suggestions (note, last_used_at) VALUES (?, ?)`,
+      [normalized, now]
+    );
+  }
 }
 
 export async function getNoteSuggestions(): Promise<string[]> {
@@ -21,7 +34,16 @@ export async function getNoteSuggestions(): Promise<string[]> {
   const rows = await db.getAllAsync<{ note: string }>(
     `SELECT note FROM note_suggestions ORDER BY last_used_at DESC, note ASC`
   );
-  return rows.map((r) => r.note);
+  // Defensive dedupe: one entry per case-insensitive note text
+  const seen = new Set<string>();
+  return rows
+    .map((r) => r.note)
+    .filter((n) => {
+      const key = n.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 }
 
 export async function getTransactions(filter?: TransactionFilterOptions): Promise<Transaction[]> {

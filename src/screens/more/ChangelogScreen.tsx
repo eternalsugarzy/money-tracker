@@ -22,6 +22,13 @@ type ChangelogEntry = {
 // Full release history, newest first. The top entry is the current version.
 const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.5.2',
+    changes: [
+      'Sugesti keterangan yang sama kini digabung menjadi satu — tidak ada lagi sugesti dobel karena beda huruf besar/kecil atau spasi.',
+      'Sugesti keterangan kini tampil menurun ke bawah: semua sugesti langsung terlihat tanpa perlu scroll ke samping.',
+    ],
+  },
+  {
     version: '1.5.1',
     changes: [
       'Changelog / Riwayat Versi kini tersedia di menu Lainnya — lihat versi SUFIKER+ saat ini dan semua pembaruan dari versi awal.',

@@ -89,6 +89,11 @@ export async function initDatabase(db: SQLiteDatabase): Promise<void> {
       WHERE note IS NOT NULL AND TRIM(note) <> ''
       GROUP BY TRIM(note);
 
+    DELETE FROM note_suggestions
+      WHERE rowid NOT IN (
+        SELECT MAX(rowid) FROM note_suggestions GROUP BY LOWER(note)
+      );
+
     CREATE TABLE IF NOT EXISTS budgets (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,

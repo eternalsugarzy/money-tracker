@@ -744,7 +744,7 @@ export const AddTransactionModal: React.FC = () => {
               <Text style={[styles.sectionTitle, { color: theme.colors.textMuted, marginBottom: 8 }]}>
                 {language === 'id' ? 'SUGESTI CATATAN:' : 'SUGGESTED NOTES:'}
               </Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsScroll}>
+              <View style={styles.chipsWrap}>
                 {suggestedNotes.map((sNote, idx) => (
                   <TouchableOpacity
                     key={`note_${idx}`}
@@ -760,7 +760,7 @@ export const AddTransactionModal: React.FC = () => {
                     <Text style={[styles.suggestionText, { color: theme.colors.text }]}>{sNote}</Text>
                   </TouchableOpacity>
                 ))}
-              </ScrollView>
+              </View>
             </View>
           )}
         </NeoCard>
@@ -1013,12 +1013,17 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '800',
   },
+  chipsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
   suggestionChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
     borderWidth: 1.5,
     marginRight: 8,
+    marginBottom: 8,
     justifyContent: 'center',
     alignItems: 'center',
   },
