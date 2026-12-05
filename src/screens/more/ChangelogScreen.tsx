@@ -22,6 +22,12 @@ type ChangelogEntry = {
 // Full release history, newest first. The top entry is the current version.
 const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.5.3',
+    changes: [
+      'Sugesti keterangan kini bisa dibuka-tutup: ketuk judul "Sugesti Catatan" untuk melipat atau membuka daftar sugesti sesuai kebutuhan.',
+    ],
+  },
+  {
     version: '1.5.2',
     changes: [
       'Sugesti keterangan yang sama kini digabung menjadi satu — tidak ada lagi sugesti dobel karena beda huruf besar/kecil atau spasi.',

@@ -10,7 +10,7 @@
   [![SQLite](https://img.shields.io/badge/SQLite-Offline-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org)
   [![iOS](https://img.shields.io/badge/iOS-Expo_Go-000000?style=for-the-badge&logo=apple&logoColor=white)](https://expo.dev/go)
 
-  **Versi: 1.5.2 (Latest Release)**
+  **Versi: 1.5.3 (Latest Release)**
   Dibuat dengan ❤️ oleh Irwan Firmanto ([@eternalsugarzy](https://github.com/eternalsugarzy))
 </div>
 
@@ -26,7 +26,7 @@
 
 ---
 
-## ✨ Fitur-Fitur Utama (Versi 1.5.2)
+## ✨ Fitur-Fitur Utama (Versi 1.5.3)
 
 1. **🌐 Pilihan Bahasa (Bilingual Localization - ID & EN)**:
    - Pengaturan bahasa bilingual di Menu Pengaturan: **🇮🇩 Bahasa Indonesia** dan **🇬🇧 English (US)**.

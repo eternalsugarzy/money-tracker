@@ -66,6 +66,7 @@ export const AddTransactionModal: React.FC = () => {
   // Note suggestions come from the permanent note_suggestions table:
   // every note ever saved stays available and is never replaced by newer ones
   const [savedNotes, setSavedNotes] = useState<string[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState<boolean>(true);
   useEffect(() => {
     getNoteSuggestions().then(setSavedNotes).catch(() => {});
   }, []);
@@ -741,9 +742,21 @@ export const AddTransactionModal: React.FC = () => {
           />
           {suggestedNotes.length > 0 && (
             <View style={{ marginTop: 12 }}>
-              <Text style={[styles.sectionTitle, { color: theme.colors.textMuted, marginBottom: 8 }]}>
-                {language === 'id' ? 'SUGESTI CATATAN:' : 'SUGGESTED NOTES:'}
-              </Text>
+              <TouchableOpacity
+                onPress={() => setShowSuggestions((v) => !v)}
+                style={styles.suggestionHeader}
+                activeOpacity={0.7}
+              >
+                <Text style={[styles.sectionTitle, { color: theme.colors.textMuted }]}>
+                  {language === 'id' ? 'SUGESTI CATATAN:' : 'SUGGESTED NOTES:'}
+                </Text>
+                <Ionicons
+                  name={showSuggestions ? 'chevron-up' : 'chevron-down'}
+                  size={16}
+                  color={theme.colors.textMuted}
+                />
+              </TouchableOpacity>
+              {showSuggestions && (
               <View style={styles.chipsWrap}>
                 {suggestedNotes.map((sNote, idx) => (
                   <TouchableOpacity
@@ -761,6 +774,7 @@ export const AddTransactionModal: React.FC = () => {
                   </TouchableOpacity>
                 ))}
               </View>
+              )}
             </View>
           )}
         </NeoCard>
@@ -1016,6 +1030,13 @@ const styles = StyleSheet.create({
   chipsWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+  },
+  suggestionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+    paddingVertical: 2,
   },
   suggestionChip: {
     paddingHorizontal: 12,

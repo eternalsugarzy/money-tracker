@@ -3,7 +3,7 @@
     "name": "SUFIKER+ (Sugarzy Finance Tracker)",
     "slug": "sufiker-tracker",
     "owner": "eternalsugarzy",
-    "version": "1.5.2",
+    "version": "1.5.3",
     "sdkVersion": "58.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
