@@ -1,10 +1,13 @@
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
-import { getTransactions } from '../database/transactionRepo';
+import { getTransactions, getNoteSuggestions } from '../database/transactionRepo';
 import { getAllAccounts } from '../database/accountRepo';
 import { getAllCategories } from '../database/categoryRepo';
 import { getAllDebts } from '../database/debtRepo';
 import { getActiveBudgets } from '../database/budgetRepo';
+import { getAllRecurring } from '../database/recurringRepo';
+import { getAllGoals } from '../database/goalRepo';
+import { getAllShortcuts } from '../database/shortcutRepo';
 
 export async function exportTransactionsToCSV(): Promise<string> {
   const transactions = await getTransactions({ period: 'all' });
@@ -46,23 +49,31 @@ export async function exportTransactionsToCSV(): Promise<string> {
 }
 
 export async function exportFullBackupJSON(): Promise<string> {
-  const [accounts, categories, transactions, budgets, debts] = await Promise.all([
+  const [accounts, categories, transactions, budgets, debts, recurring, goals, shortcuts, noteSuggestions] = await Promise.all([
     getAllAccounts(true),
     getAllCategories(undefined, true),
     getTransactions({ period: 'all' }),
     getActiveBudgets(),
     getAllDebts(),
+    getAllRecurring(),
+    getAllGoals(),
+    getAllShortcuts(),
+    getNoteSuggestions(),
   ]);
 
   const backupData = {
     exportedAt: new Date().toISOString(),
-    version: '1.0.0',
+    version: '2.0.0',
     data: {
       accounts,
       categories,
       transactions,
       budgets,
       debts,
+      recurring,
+      goals,
+      shortcuts,
+      noteSuggestions,
     },
   };
 

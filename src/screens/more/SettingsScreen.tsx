@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -16,7 +16,8 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useAppData } from '../../context/AppDataContext';
 import { NeoCard } from '../../components/common/NeoCard';
 import { NeoButton } from '../../components/common/NeoButton';
-import { scheduleDailyExpenseReminder, cancelDailyExpenseReminder } from '../../services/notificationService';
+import { NeoInput } from '../../components/common/NeoInput';
+import { getReminderSettings, saveReminderSettings } from '../../database/settingsRepo';
 
 export const SettingsScreen: React.FC = () => {
   const { theme, isDark, toggleTheme } = useTheme();
@@ -25,27 +26,68 @@ export const SettingsScreen: React.FC = () => {
   const { generateSampleData } = useAppData();
 
   const [reminderEnabled, setReminderEnabled] = useState(true);
-  const [reminderHour, setReminderHour] = useState(20);
-  const [reminderMinute, setReminderMinute] = useState(0);
+  const [reminderTimes, setReminderTimes] = useState<string[]>(['20:00']);
   const [generating, setGenerating] = useState(false);
+
+  // Load saved reminder settings (persisted in app_settings)
+  useEffect(() => {
+    getReminderSettings()
+      .then((s) => {
+        setReminderEnabled(s.enabled);
+        setReminderTimes(s.times);
+      })
+      .catch(() => {});
+  }, []);
 
   const handleToggleReminder = async (enabled: boolean) => {
     setReminderEnabled(enabled);
-    if (enabled) {
-      await scheduleDailyExpenseReminder(reminderHour, reminderMinute, true);
+    await saveReminderSettings({ enabled, times: reminderTimes });
+    Alert.alert(
+      enabled
+        ? language === 'id' ? 'Pengingat Aktif' : 'Reminder Enabled'
+        : language === 'id' ? 'Pengingat Dimatikan' : 'Reminder Disabled',
+      enabled
+        ? language === 'id'
+          ? `Notifikasi pengingat dijadwalkan setiap hari pukul ${reminderTimes.join(', ')}.`
+          : `Reminder notifications scheduled daily at ${reminderTimes.join(', ')}.`
+        : language === 'id'
+          ? 'Notifikasi pengingat harian telah dinonaktifkan.'
+          : 'Daily reminder notification has been turned off.'
+    );
+  };
+
+  const handleSetReminderCount = (count: number) => {
+    setReminderTimes((prev) => {
+      const next = [...prev];
+      while (next.length < count) next.push('20:00');
+      return next.slice(0, count);
+    });
+  };
+
+  const handleChangeReminderTime = (index: number, value: string) => {
+    setReminderTimes((prev) => prev.map((t, i) => (i === index ? value : t)));
+  };
+
+  const handleSaveReminderTimes = async () => {
+    const valid = reminderTimes.every((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t.trim()));
+    if (!valid) {
       Alert.alert(
-        language === 'id' ? 'Pengingat Aktif' : 'Reminder Enabled',
+        language === 'id' ? 'Format Jam Salah' : 'Invalid Time Format',
         language === 'id'
-          ? `Notifikasi harian dijadwalkan setiap pukul ${String(reminderHour).padStart(2, '0')}:${String(reminderMinute).padStart(2, '0')}.`
-          : `Daily notification scheduled at ${String(reminderHour).padStart(2, '0')}:${String(reminderMinute).padStart(2, '0')}.`
+          ? 'Gunakan format 24 jam HH:MM, contoh: 20:00 atau 07:30.'
+          : 'Use 24-hour HH:MM format, e.g. 20:00 or 07:30.'
       );
-    } else {
-      await cancelDailyExpenseReminder();
-      Alert.alert(
-        language === 'id' ? 'Pengingat Dimatikan' : 'Reminder Disabled',
-        language === 'id' ? 'Notifikasi pengingat harian telah dinonaktifkan.' : 'Daily reminder notification has been turned off.'
-      );
+      return;
     }
+    const cleaned = reminderTimes.map((t) => t.trim());
+    setReminderTimes(cleaned);
+    await saveReminderSettings({ enabled: reminderEnabled, times: cleaned });
+    Alert.alert(
+      language === 'id' ? 'Pengingat Disimpan' : 'Reminder Saved',
+      language === 'id'
+        ? `Pengingat catat keuangan aktif ${cleaned.length}x sehari: pukul ${cleaned.join(', ')}.`
+        : `Expense reminder active ${cleaned.length}x a day: at ${cleaned.join(', ')}.`
+    );
   };
 
   const handleGenerateSample = async () => {
@@ -214,7 +256,13 @@ export const SettingsScreen: React.FC = () => {
                   {t.dailyReminder}
                 </Text>
                 <Text style={[styles.settingDesc, { color: theme.colors.textMuted }]}>
-                  {t.dailyReminderSub}
+                  {reminderEnabled
+                    ? language === 'id'
+                      ? `Setiap hari pukul ${reminderTimes.join(', ')}`
+                      : `Daily at ${reminderTimes.join(', ')}`
+                    : language === 'id'
+                      ? 'Pengingat sedang nonaktif'
+                      : 'Reminder is off'}
                 </Text>
               </View>
             </View>
@@ -229,6 +277,53 @@ export const SettingsScreen: React.FC = () => {
               />
             </View>
           </View>
+
+          {reminderEnabled && (
+            <View style={{ marginTop: 14 }}>
+              <Text style={[styles.settingDesc, { color: theme.colors.textMuted, marginBottom: 8 }]}>
+                {language === 'id' ? 'BERAPA KALI SEHARI' : 'TIMES PER DAY'}
+              </Text>
+              <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+                {[1, 2, 3].map((count) => {
+                  const active = reminderTimes.length === count;
+                  return (
+                    <TouchableOpacity
+                      key={count}
+                      onPress={() => handleSetReminderCount(count)}
+                      style={[
+                        styles.countChip,
+                        {
+                          backgroundColor: active ? theme.colors.primary : theme.colors.surface,
+                          borderColor: theme.colors.border,
+                        },
+                      ]}
+                    >
+                      <Text style={[styles.countChipText, { color: active ? '#121212' : theme.colors.text }]}>
+                        {count}x
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              {reminderTimes.map((time, idx) => (
+                <NeoInput
+                  key={idx}
+                  label={language === 'id' ? `JAM PENGINGAT ${idx + 1} (HH:MM)` : `REMINDER TIME ${idx + 1} (HH:MM)`}
+                  placeholder="20:00"
+                  value={time}
+                  onChangeText={(v) => handleChangeReminderTime(idx, v)}
+                />
+              ))}
+
+              <NeoButton
+                title={language === 'id' ? 'SIMPAN JAM PENGINGAT' : 'SAVE REMINDER TIMES'}
+                variant="income"
+                onPress={handleSaveReminderTimes}
+                style={{ marginTop: 12 }}
+              />
+            </View>
+          )}
         </NeoCard>
 
         {/* 4. Demo & Testing Data */}
@@ -354,6 +449,18 @@ const styles = StyleSheet.create({
   settingCard: {
     padding: 14,
     marginBottom: 6,
+  },
+  countChip: {
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  countChipText: {
+    fontSize: 13,
+    fontWeight: '900',
   },
   languageOptionsRow: {
     flexDirection: 'column',

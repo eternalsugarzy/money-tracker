@@ -46,46 +46,70 @@ export async function requestNotificationPermissions(): Promise<boolean> {
   }
 }
 
-export async function scheduleDailyExpenseReminder(
-  hour: number = 20,
-  minute: number = 0,
+const REMINDER_ID_PREFIX = 'daily_expense_reminder';
+const MAX_REMINDERS = 3;
+
+async function cancelAllDailyReminders(): Promise<void> {
+  try {
+    await Notifications.cancelScheduledNotificationAsync(REMINDER_ID_PREFIX);
+  } catch (err) {}
+  for (let i = 0; i < MAX_REMINDERS; i++) {
+    try {
+      await Notifications.cancelScheduledNotificationAsync(`${REMINDER_ID_PREFIX}_${i}`);
+    } catch (err) {}
+  }
+}
+
+// Schedule one repeating daily reminder per configured time ("HH:MM").
+// The user can configure 1-3 reminder times per day in Settings.
+export async function scheduleDailyReminders(
+  times: string[],
   enabled: boolean = true
 ): Promise<void> {
   try {
-    // Cancel existing daily reminders first
-    await cancelDailyExpenseReminder();
+    await cancelAllDailyReminders();
 
-    if (!enabled) return;
+    if (!enabled || times.length === 0) return;
 
     const hasPermission = await requestNotificationPermissions();
     if (!hasPermission) return;
 
-    await Notifications.scheduleNotificationAsync({
-      identifier: 'daily_expense_reminder',
-      content: {
-        title: '💰 Jangan lupa catat keuanganmu!',
-        body: 'Sudah ada pengeluaran atau pemasukan hari ini? Yuk luangkan 1 menit untuk mencatat di SuFiKer+.',
-        sound: true,
-        data: { screen: 'AddModal' },
-      },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.CALENDAR,
-        hour,
-        minute,
-        repeats: true,
-      } as any,
-    });
+    for (let i = 0; i < Math.min(times.length, MAX_REMINDERS); i++) {
+      const [h, m] = times[i].split(':').map((x) => parseInt(x, 10));
+      if (isNaN(h) || isNaN(m)) continue;
+      await Notifications.scheduleNotificationAsync({
+        identifier: `${REMINDER_ID_PREFIX}_${i}`,
+        content: {
+          title: '💰 Jangan lupa catat keuanganmu!',
+          body: 'Sudah ada pengeluaran atau pemasukan hari ini? Yuk luangkan 1 menit untuk mencatat di SuFiKer+.',
+          sound: true,
+          data: { screen: 'AddModal' },
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.CALENDAR,
+          hour: h,
+          minute: m,
+          repeats: true,
+        } as any,
+      });
+    }
   } catch (err) {
     // Non-blocking silent fallback for notification scheduling
   }
 }
 
+export async function scheduleDailyExpenseReminder(
+  hour: number = 20,
+  minute: number = 0,
+  enabled: boolean = true
+): Promise<void> {
+  const hh = String(hour).padStart(2, '0');
+  const mm = String(minute).padStart(2, '0');
+  await scheduleDailyReminders([`${hh}:${mm}`], enabled);
+}
+
 export async function cancelDailyExpenseReminder(): Promise<void> {
-  try {
-    await Notifications.cancelScheduledNotificationAsync('daily_expense_reminder');
-  } catch (err) {
-    // ignore
-  }
+  await cancelAllDailyReminders();
 }
 
 export async function sendRecurringDueNotification(

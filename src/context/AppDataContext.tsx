@@ -21,7 +21,7 @@ import { getActiveBudgets } from '../database/budgetRepo';
 import { getAllRecurring } from '../database/recurringRepo';
 import { getAllDebts } from '../database/debtRepo';
 import { populateSampleData } from '../services/sampleDataService';
-import { scheduleDailyExpenseReminder } from '../services/notificationService';
+import { getReminderSettings, applyReminderSettings } from '../database/settingsRepo';
 
 interface AppDataContextType {
   isLoading: boolean;
@@ -122,8 +122,11 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   useEffect(() => {
     refreshData();
-    // Default setup daily reminder at 20:00
-    scheduleDailyExpenseReminder(20, 0, true);
+    // Schedule the daily recording reminder from the user's saved settings
+    // (Pengaturan). Defaults to enabled at 20:00 when nothing is saved yet.
+    getReminderSettings()
+      .then((settings) => applyReminderSettings(settings))
+      .catch(() => {});
   }, [refreshData]);
 
   const generateSampleData = async () => {

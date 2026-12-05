@@ -22,6 +22,14 @@ type ChangelogEntry = {
 // Full release history, newest first. The top entry is the current version.
 const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.6.0',
+    changes: [
+      'Tekan lama sugesti keterangan untuk MENGEDIT atau MENGHAPUS sugesti itu — keterangan salah ketik kini bisa dibetulkan atau dibuang.',
+      'Pulihkan Backup: file Full Backup JSON SUFIKER+ kini bisa dimasukkan kembali lewat menu Ekspor Data. Isi backup juga dilengkapi (transaksi berulang, target tabungan, pintasan, & sugesti catatan ikut ter-backup).',
+      'Pengingat catat keuangan bisa diatur sendiri di Pengaturan: tentukan jam pengingat dan berapa kali sehari (1–3 kali). Pengaturan tersimpan dan tidak lagi kembali ke bawaan pukul 20:00 setiap aplikasi dibuka.',
+    ],
+  },
+  {
     version: '1.5.3',
     changes: [
       'Sugesti keterangan kini bisa dibuka-tutup: ketuk judul "Sugesti Catatan" untuk melipat atau membuka daftar sugesti sesuai kebutuhan.',

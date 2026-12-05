@@ -20,6 +20,7 @@ import { NeoButton } from '../../components/common/NeoButton';
 import { NeoModal } from '../../components/common/NeoModal';
 import { exportTransactionsToCSV, exportFullBackupJSON } from '../../services/exportService';
 import { importDataFromMoneyPlus } from '../../services/moneyPlusImportService';
+import { inspectBackup, restoreFromBackupJSON } from '../../services/restoreService';
 
 export const ExportReportScreen: React.FC = () => {
   const { theme } = useTheme();
@@ -29,6 +30,7 @@ export const ExportReportScreen: React.FC = () => {
   const [loadingCSV, setLoadingCSV] = useState(false);
   const [loadingJSON, setLoadingJSON] = useState(false);
   const [loadingImport, setLoadingImport] = useState(false);
+  const [loadingRestore, setLoadingRestore] = useState(false);
   const [showPasteModal, setShowPasteModal] = useState(false);
   const [pastedText, setPastedText] = useState('');
 
@@ -84,6 +86,53 @@ export const ExportReportScreen: React.FC = () => {
       Alert.alert('Gagal Membaca File', err?.message || 'Terjadi kesalahan saat membaca file');
     } finally {
       setLoadingImport(false);
+    }
+  };
+
+  const handleRestoreBackup = async () => {
+    try {
+      const res = await DocumentPicker.getDocumentAsync({
+        type: ['application/json', 'text/*', '*/*'],
+        copyToCacheDirectory: true,
+      });
+
+      if (res.canceled || !res.assets || res.assets.length === 0) {
+        return;
+      }
+
+      const fileContent = await FileSystem.readAsStringAsync(res.assets[0].uri);
+      const preview = inspectBackup(fileContent);
+      const totalItems = Object.values(preview.counts).reduce((a, b) => a + b, 0);
+      const dateLabel = preview.exportedAt
+        ? new Date(preview.exportedAt).toLocaleString('id-ID')
+        : 'tidak diketahui';
+
+      Alert.alert(
+        'Pulihkan Backup?',
+        `Backup dibuat: ${dateLabel}\nIsi: ${preview.counts.transactions ?? 0} transaksi, ${preview.counts.accounts ?? 0} akun, ${preview.counts.categories ?? 0} kategori (${totalItems} total data).\n\nPERINGATAN: Data SUFIKER+ kamu saat ini untuk bagian yang ada di backup akan DIGANTI dengan isi backup. Lanjutkan?`,
+        [
+          { text: 'Batal', style: 'cancel' },
+          {
+            text: 'Pulihkan',
+            style: 'destructive',
+            onPress: async () => {
+              try {
+                setLoadingRestore(true);
+                const counts = await restoreFromBackupJSON(fileContent);
+                await refreshData();
+                const restored = Object.values(counts).reduce((a, b) => a + b, 0);
+                Alert.alert('✅ Backup Dipulihkan', `${restored} data berhasil dipulihkan dari backup.`);
+              } catch (err: any) {
+                Alert.alert('Gagal Memulihkan', err?.message || 'Terjadi kesalahan saat memulihkan backup');
+              } finally {
+                setLoadingRestore(false);
+              }
+            },
+          },
+        ]
+      );
+    } catch (err: any) {
+      Alert.alert('Gagal Membaca Backup', err?.message || 'File backup tidak valid');
     }
   };
 
@@ -241,7 +290,7 @@ export const ExportReportScreen: React.FC = () => {
                 Full Backup JSON
               </Text>
               <Text style={[styles.actionDesc, { color: theme.colors.textMuted }]}>
-                Buat salinan cadangan lengkap dari seluruh database (Akun, Kategori, Transaksi, Budget, Hutang-Piutang) dalam format JSON terstruktur.
+                Buat salinan cadangan lengkap dari seluruh database (Akun, Kategori, Transaksi, Budget, Hutang-Piutang, Transaksi Berulang, Target Tabungan, Pintasan, & Sugesti Catatan) dalam format JSON terstruktur.
               </Text>
             </View>
           </View>
@@ -251,6 +300,36 @@ export const ExportReportScreen: React.FC = () => {
             variant="transfer"
             loading={loadingJSON}
             onPress={handleExportJSON}
+            style={{ marginTop: 14 }}
+          />
+        </NeoCard>
+
+        {/* Restore Backup Card */}
+        <NeoCard style={styles.actionCard}>
+          <View style={styles.cardHeader}>
+            <View
+              style={[
+                styles.iconBox,
+                { backgroundColor: theme.colors.expense, borderColor: theme.colors.border },
+              ]}
+            >
+              <Ionicons name="cloud-upload" size={24} color="#121212" />
+            </View>
+            <View style={{ flex: 1, marginLeft: 12 }}>
+              <Text style={[styles.actionTitle, { color: theme.colors.text }]}>
+                Pulihkan Backup SUFIKER+
+              </Text>
+              <Text style={[styles.actionDesc, { color: theme.colors.textMuted }]}>
+                Kembalikan data dari file Full Backup JSON yang pernah kamu ekspor. Data saat ini untuk bagian yang ada di backup akan diganti dengan isi backup.
+              </Text>
+            </View>
+          </View>
+
+          <NeoButton
+            title="PULIHKAN DARI FILE BACKUP"
+            variant="expense"
+            loading={loadingRestore}
+            onPress={handleRestoreBackup}
             style={{ marginTop: 14 }}
           />
         </NeoCard>

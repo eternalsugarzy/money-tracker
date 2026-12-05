@@ -46,6 +46,32 @@ export async function getNoteSuggestions(): Promise<string[]> {
     });
 }
 
+export async function deleteNoteSuggestion(note: string): Promise<void> {
+  const db = await getDatabase();
+  await db.runAsync('DELETE FROM note_suggestions WHERE note = ?', [note]);
+}
+
+// Rename a saved suggestion. If the new text matches another existing
+// suggestion (case-insensitively), the two are merged instead.
+export async function renameNoteSuggestion(oldNote: string, newNote: string): Promise<void> {
+  const normalized = newNote.trim().replace(/\s+/g, ' ');
+  if (!normalized || normalized === oldNote) return;
+  const db = await getDatabase();
+  const clash = await db.getFirstAsync<{ note: string }>(
+    `SELECT note FROM note_suggestions WHERE LOWER(note) = LOWER(?) AND note <> ?`,
+    [normalized, oldNote]
+  );
+  if (clash) {
+    await db.runAsync(
+      `UPDATE note_suggestions SET last_used_at = ? WHERE note = ?`,
+      [new Date().toISOString(), clash.note]
+    );
+    await db.runAsync('DELETE FROM note_suggestions WHERE note = ?', [oldNote]);
+  } else {
+    await db.runAsync('UPDATE note_suggestions SET note = ? WHERE note = ?', [normalized, oldNote]);
+  }
+}
+
 export async function getTransactions(filter?: TransactionFilterOptions): Promise<Transaction[]> {
   const db = await getDatabase();
   let query = `

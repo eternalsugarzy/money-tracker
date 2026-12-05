@@ -16,6 +16,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAppData } from '../../context/AppDataContext';
 import { NeoButton } from '../../components/common/NeoButton';
+import { NeoModal } from '../../components/common/NeoModal';
 import { NeoInput } from '../../components/common/NeoInput';
 import { NeoCard } from '../../components/common/NeoCard';
 import { NeoBadge } from '../../components/common/NeoBadge';
@@ -25,7 +26,7 @@ import { NeoReceiptPicker } from '../../components/common/NeoReceiptPicker';
 import { formatCurrency, formatDateLabel, getTodayDateString } from '../../utils/formatters';
 import { evaluateMathExpression } from '../../utils/mathEvaluator';
 import { DebtType } from '../../types';
-import { createTransaction, updateTransaction, getNoteSuggestions } from '../../database/transactionRepo';
+import { createTransaction, updateTransaction, getNoteSuggestions, deleteNoteSuggestion, renameNoteSuggestion } from '../../database/transactionRepo';
 import { createDebt } from '../../database/debtRepo';
 
 export const AddTransactionModal: React.FC = () => {
@@ -67,9 +68,47 @@ export const AddTransactionModal: React.FC = () => {
   // every note ever saved stays available and is never replaced by newer ones
   const [savedNotes, setSavedNotes] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState<boolean>(true);
-  useEffect(() => {
+  const [editingSuggestion, setEditingSuggestion] = useState<string | null>(null);
+  const [editSuggestionText, setEditSuggestionText] = useState<string>('');
+  const refreshNotes = () => {
     getNoteSuggestions().then(setSavedNotes).catch(() => {});
+  };
+  useEffect(() => {
+    refreshNotes();
   }, []);
+
+  // Long-press a suggestion chip to edit or delete that saved suggestion
+  const handleLongPressSuggestion = (sNote: string) => {
+    Alert.alert(
+      sNote,
+      language === 'id' ? 'Mau diapakan sugesti ini?' : 'What do you want to do with this suggestion?',
+      [
+        {
+          text: language === 'id' ? 'Edit' : 'Edit',
+          onPress: () => {
+            setEditingSuggestion(sNote);
+            setEditSuggestionText(sNote);
+          },
+        },
+        {
+          text: language === 'id' ? 'Hapus' : 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            await deleteNoteSuggestion(sNote);
+            refreshNotes();
+          },
+        },
+        { text: language === 'id' ? 'Batal' : 'Cancel', style: 'cancel' },
+      ]
+    );
+  };
+
+  const handleSaveEditedSuggestion = async () => {
+    if (!editingSuggestion) return;
+    await renameNoteSuggestion(editingSuggestion, editSuggestionText);
+    setEditingSuggestion(null);
+    refreshNotes();
+  };
   const suggestedNotes = savedNotes
     .filter(n => n.toLowerCase().includes(note.toLowerCase()))
     .slice(0, 50);
@@ -769,6 +808,8 @@ export const AddTransactionModal: React.FC = () => {
                       }
                     ]}
                     onPress={() => setNote(sNote)}
+                    onLongPress={() => handleLongPressSuggestion(sNote)}
+                    delayLongPress={300}
                   >
                     <Text style={[styles.suggestionText, { color: theme.colors.text }]}>{sNote}</Text>
                   </TouchableOpacity>
@@ -810,6 +851,27 @@ export const AddTransactionModal: React.FC = () => {
           onSelectDate={setDebtDueDate}
           onClose={() => setShowDueDatePicker(false)}
         />
+
+        {/* Edit Suggestion Modal */}
+        <NeoModal
+          visible={editingSuggestion !== null}
+          onClose={() => setEditingSuggestion(null)}
+          title={language === 'id' ? 'EDIT SUGESTI' : 'EDIT SUGGESTION'}
+        >
+          <View style={{ paddingVertical: 8 }}>
+            <NeoInput
+              label={language === 'id' ? 'TEKS SUGESTI' : 'SUGGESTION TEXT'}
+              value={editSuggestionText}
+              onChangeText={setEditSuggestionText}
+            />
+            <NeoButton
+              title={language === 'id' ? 'SIMPAN' : 'SAVE'}
+              variant="primary"
+              onPress={handleSaveEditedSuggestion}
+              style={{ marginTop: 14 }}
+            />
+          </View>
+        </NeoModal>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
