@@ -79,6 +79,16 @@ export async function initDatabase(db: SQLiteDatabase): Promise<void> {
       FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
     );
 
+    CREATE TABLE IF NOT EXISTS note_suggestions (
+      note TEXT PRIMARY KEY,
+      last_used_at TEXT NOT NULL DEFAULT ''
+    );
+
+    INSERT OR IGNORE INTO note_suggestions (note, last_used_at)
+      SELECT TRIM(note), MAX(date) FROM transactions
+      WHERE note IS NOT NULL AND TRIM(note) <> ''
+      GROUP BY TRIM(note);
+
     CREATE TABLE IF NOT EXISTS budgets (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,

@@ -2,6 +2,28 @@ import { getDatabase } from './db';
 import { Transaction, TransactionFilterOptions, SummaryData, CategorySpendingSummary } from '../types';
 import { recalculateAccountBalance } from './accountRepo';
 
+type DB = Awaited<ReturnType<typeof getDatabase>>;
+
+// Permanently remember a transaction note so it stays available as a
+// suggestion forever, even if the transaction itself is later deleted.
+async function rememberNote(db: DB, note?: string | null): Promise<void> {
+  const trimmed = note?.trim();
+  if (!trimmed) return;
+  await db.runAsync(
+    `INSERT INTO note_suggestions (note, last_used_at) VALUES (?, ?)
+     ON CONFLICT(note) DO UPDATE SET last_used_at = excluded.last_used_at`,
+    [trimmed, new Date().toISOString()]
+  );
+}
+
+export async function getNoteSuggestions(): Promise<string[]> {
+  const db = await getDatabase();
+  const rows = await db.getAllAsync<{ note: string }>(
+    `SELECT note FROM note_suggestions ORDER BY last_used_at DESC, note ASC`
+  );
+  return rows.map((r) => r.note);
+}
+
 export async function getTransactions(filter?: TransactionFilterOptions): Promise<Transaction[]> {
   const db = await getDatabase();
   let query = `
@@ -172,6 +194,9 @@ export async function createTransaction(
     ]
   );
 
+  // Permanently remember the note as a suggestion
+  await rememberNote(db, data.note);
+
   // Recalculate affected accounts
   if (data.account_id) {
     await recalculateAccountBalance(data.account_id);
@@ -212,6 +237,9 @@ export async function updateTransaction(
      WHERE id = ?`,
     [type, amount, date, account_id, to_account_id, category_id, note, receipt_images, now, id]
   );
+
+  // Permanently remember the note as a suggestion
+  await rememberNote(db, note);
 
   // Recalculate balances
   const accountsToUpdate = new Set<string>();

@@ -14,6 +14,7 @@ import { RecurringFormModal } from '../screens/more/RecurringFormModal';
 import { DebtsScreen } from '../screens/more/DebtsScreen';
 import { DebtFormModal } from '../screens/more/DebtFormModal';
 import { ExportReportScreen } from '../screens/more/ExportReportScreen';
+import { ChangelogScreen } from '../screens/more/ChangelogScreen';
 import { AnalyticsScreen } from '../screens/more/AnalyticsScreen';
 import { SavingsGoalsScreen } from '../screens/more/SavingsGoalsScreen';
 import { SettingsScreen } from '../screens/more/SettingsScreen';
@@ -88,6 +89,7 @@ export const RootNavigator: React.FC = () => {
       <Stack.Screen name="Analytics" component={AnalyticsScreen} />
       <Stack.Screen name="SavingsGoals" component={SavingsGoalsScreen} />
       <Stack.Screen name="ExportReport" component={ExportReportScreen} />
+      <Stack.Screen name="Changelog" component={ChangelogScreen} />
       <Stack.Screen name="Settings" component={SettingsScreen} />
     </Stack.Navigator>
   );

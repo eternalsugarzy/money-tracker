@@ -25,7 +25,7 @@ import { NeoReceiptPicker } from '../../components/common/NeoReceiptPicker';
 import { formatCurrency, formatDateLabel, getTodayDateString } from '../../utils/formatters';
 import { evaluateMathExpression } from '../../utils/mathEvaluator';
 import { DebtType } from '../../types';
-import { createTransaction, updateTransaction } from '../../database/transactionRepo';
+import { createTransaction, updateTransaction, getNoteSuggestions } from '../../database/transactionRepo';
 import { createDebt } from '../../database/debtRepo';
 
 export const AddTransactionModal: React.FC = () => {
@@ -63,11 +63,15 @@ export const AddTransactionModal: React.FC = () => {
     ? transactions[0].account_id
     : accounts[0]?.id || '';
 
-  // Extract unique previous notes for suggestions
-  const allUniqueNotes = Array.from(new Set(transactions.map(t => t.note?.trim()).filter(Boolean)));
-  const suggestedNotes = allUniqueNotes
+  // Note suggestions come from the permanent note_suggestions table:
+  // every note ever saved stays available and is never replaced by newer ones
+  const [savedNotes, setSavedNotes] = useState<string[]>([]);
+  useEffect(() => {
+    getNoteSuggestions().then(setSavedNotes).catch(() => {});
+  }, []);
+  const suggestedNotes = savedNotes
     .filter(n => n.toLowerCase().includes(note.toLowerCase()))
-    .slice(0, 10);
+    .slice(0, 50);
 
   // Income / Expense specific
   const [selectedAccountId, setSelectedAccountId] = useState<string>(

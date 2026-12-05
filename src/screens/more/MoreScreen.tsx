@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -82,6 +83,14 @@ export const MoreScreen: React.FC = () => {
       icon: 'download',
       iconColor: theme.colors.expense,
       screen: 'ExportReport',
+    },
+    {
+      id: 'changelog',
+      title: language === 'id' ? 'Changelog' : 'Changelog',
+      subtitle: language === 'id' ? 'Riwayat versi & catatan pembaruan SUFIKER+' : 'SUFIKER+ version history & update notes',
+      icon: 'time',
+      iconColor: theme.colors.primary,
+      screen: 'Changelog',
     },
   ];
 
@@ -163,7 +172,7 @@ export const MoreScreen: React.FC = () => {
             {t.aboutDesc}
           </Text>
           <Text style={[styles.versionText, { color: theme.colors.textMuted }]}>
-            Versi 1.4.0 (iOS Edition) • © 2026 Irwan Firmanto (@eternalsugarzy)
+            Versi {Constants.expoConfig?.version ?? '1.5.1'} • © 2026 Irwan Firmanto (@eternalsugarzy)
           </Text>
         </NeoCard>
 
