@@ -22,7 +22,9 @@ export function evaluateMathExpression(expression: string): { value: number; isV
     if (isNaN(result) || !isFinite(result)) {
       return { value: 0, isValid: false, error: 'Hasil kalkulasi tidak valid' };
     }
-    return { value: Math.max(0, Math.round(result * 100) / 100), isValid: true };
+    // Amounts in this app are whole rupiah — always round to an integer so a
+    // stored amount can never drift by a fraction (which displays as ±Rp 1).
+    return { value: Math.max(0, Math.round(result)), isValid: true };
   } catch (err) {
     return { value: 0, isValid: false, error: 'Ekspresi matematika keliru' };
   }

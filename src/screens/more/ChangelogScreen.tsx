@@ -22,6 +22,16 @@ type ChangelogEntry = {
 // Full release history, newest first. The top entry is the current version.
 const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.7.0',
+    changes: [
+      'Perbaikan: halaman Detail Transaksi kini langsung menampilkan nominal TERBARU setelah transaksi diedit — sebelumnya angka lama yang tetap tampil sampai halaman dibuka ulang.',
+      'Perbaikan: nominal transaksi kini selalu dibulatkan ke rupiah penuh saat disimpan, jadi tidak ada lagi selisih Rp 1 karena sisa pecahan angka.',
+      'Bagian Kategori di form catat transaksi kini bisa dibuka-tutup seperti Sugesti Catatan, dan bawaan awalnya TERTUTUP — nama kategori yang terpilih tetap terlihat di judul bagiannya.',
+      'Sugesti Catatan kini bawaan awalnya juga TERTUTUP, jadi form catat transaksi lebih pendek dan tidak perlu scroll panjang.',
+      'Pencarian di tab Transaksi kini mencari ke SEMUA periode selama kamu mengetik (tidak lagi terbatas minggu ini), jadi transaksi lama pun mudah ditemukan.',
+    ],
+  },
+  {
     version: '1.6.0',
     changes: [
       'Tekan lama sugesti keterangan untuk MENGEDIT atau MENGHAPUS sugesti itu — keterangan salah ketik kini bisa dibetulkan atau dibuang.',

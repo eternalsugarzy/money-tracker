@@ -66,10 +66,13 @@ export const TransactionsScreen: React.FC = () => {
     query: string
   ) => {
     try {
+      const searching = query.trim() !== '';
       const filters: TransactionFilterOptions = {
-        period: p,
-        startDate: p === 'custom' ? sDate : undefined,
-        endDate: p === 'custom' ? eDate : undefined,
+        // While searching, span ALL periods so an older transaction can be
+        // found even though the list normally defaults to this week.
+        period: searching ? 'all' : p,
+        startDate: !searching && p === 'custom' ? sDate : undefined,
+        endDate: !searching && p === 'custom' ? eDate : undefined,
         type: tFilter,
         accountId: accId,
         categoryIds: catIds.length > 0 ? catIds : undefined,

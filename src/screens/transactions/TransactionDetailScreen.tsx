@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useRoute, useNavigation } from '@react-navigation/native';
+import { useRoute, useNavigation, useFocusEffect } from '@react-navigation/native';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAppData } from '../../context/AppDataContext';
@@ -39,9 +39,13 @@ export const TransactionDetailScreen: React.FC = () => {
     setTransaction(tx);
   };
 
-  useEffect(() => {
-    fetchDetail();
-  }, [transactionId]);
+  // Refetch every time this screen regains focus — after editing a transaction
+  // in the AddModal, coming back must show the NEW values, not the stale ones.
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchDetail();
+    }, [transactionId])
+  );
 
   if (!transaction) {
     return (

@@ -67,7 +67,8 @@ export const AddTransactionModal: React.FC = () => {
   // Note suggestions come from the permanent note_suggestions table:
   // every note ever saved stays available and is never replaced by newer ones
   const [savedNotes, setSavedNotes] = useState<string[]>([]);
-  const [showSuggestions, setShowSuggestions] = useState<boolean>(true);
+  const [showSuggestions, setShowSuggestions] = useState<boolean>(false);
+  const [showCategories, setShowCategories] = useState<boolean>(false);
   const [editingSuggestion, setEditingSuggestion] = useState<string | null>(null);
   const [editSuggestionText, setEditSuggestionText] = useState<string>('');
   const refreshNotes = () => {
@@ -644,14 +645,32 @@ export const AddTransactionModal: React.FC = () => {
         {(activeTab === 'expense' || activeTab === 'income') && (
           <NeoCard style={styles.card}>
             <View style={styles.sectionHeaderRow}>
-              <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
-                {t.selectCatPrompt}
-              </Text>
+              <TouchableOpacity
+                onPress={() => setShowCategories((v) => !v)}
+                style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}
+                activeOpacity={0.7}
+              >
+                <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+                  {t.selectCatPrompt}
+                </Text>
+                {!showCategories && (
+                  <Text style={[styles.sectionTitle, { color: theme.colors.textMuted, marginLeft: 8 }]}>
+                    {activeCategories.find((c) => c.id === selectedCategoryId)?.name || ''}
+                  </Text>
+                )}
+                <Ionicons
+                  name={showCategories ? 'chevron-up' : 'chevron-down'}
+                  size={16}
+                  color={theme.colors.textMuted}
+                  style={{ marginLeft: 6 }}
+                />
+              </TouchableOpacity>
               <TouchableOpacity onPress={() => navigation.navigate('CategoryFormModal')}>
                 <Text style={[styles.addNewText, { color: theme.colors.primary }]}>{t.addCategory}</Text>
               </TouchableOpacity>
             </View>
 
+            {showCategories && (
             <View style={styles.catGrid}>
               {activeCategories.map((cat) => {
                 const isSelected = selectedCategoryId === cat.id;
@@ -687,6 +706,7 @@ export const AddTransactionModal: React.FC = () => {
                 );
               })}
             </View>
+            )}
           </NeoCard>
         )}
 
