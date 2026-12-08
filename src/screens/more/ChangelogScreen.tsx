@@ -22,6 +22,14 @@ type ChangelogEntry = {
 // Full release history, newest first. The top entry is the current version.
 const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.7.1',
+    changes: [
+      'Geser transaksi di daftar: geser ke KIRI untuk langsung Edit, geser ke KANAN untuk Hapus (tetap ada konfirmasi sebelum terhapus) — tidak perlu membuka detail dulu. Ketuk transaksi seperti biasa untuk melihat detail.',
+      'Kolom pencarian kategori di form catat transaksi: ketik nama kategori untuk menyaring daftarnya, tidak perlu scroll panjang lagi.',
+      'Perbaikan tampilan: tombol tambah kategori kini berupa tombol bulat "+" dan nama kategori terpilih tidak lagi tertimpa tulisan lain saat bagian kategori tertutup.',
+    ],
+  },
+  {
     version: '1.7.0',
     changes: [
       'Perbaikan: halaman Detail Transaksi kini langsung menampilkan nominal TERBARU setelah transaksi diedit — sebelumnya angka lama yang tetap tampil sampai halaman dibuka ulang.',

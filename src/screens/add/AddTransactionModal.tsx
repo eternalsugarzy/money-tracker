@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
+  TextInput,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -69,6 +70,7 @@ export const AddTransactionModal: React.FC = () => {
   const [savedNotes, setSavedNotes] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState<boolean>(false);
   const [showCategories, setShowCategories] = useState<boolean>(false);
+  const [categorySearch, setCategorySearch] = useState<string>('');
   const [editingSuggestion, setEditingSuggestion] = useState<string | null>(null);
   const [editSuggestionText, setEditSuggestionText] = useState<string>('');
   const refreshNotes = () => {
@@ -148,6 +150,9 @@ export const AddTransactionModal: React.FC = () => {
 
   // Categories are now universal (available for expense, income, budget)
   const activeCategories = categories.filter((c) => c.is_archived === 0);
+  const filteredCategories = activeCategories.filter((c) =>
+    c.name.toLowerCase().includes(categorySearch.trim().toLowerCase())
+  );
   const activeAccounts = accounts.filter((a) => a.is_archived === 0);
 
   const handleSave = async () => {
@@ -654,7 +659,10 @@ export const AddTransactionModal: React.FC = () => {
                   {t.selectCatPrompt}
                 </Text>
                 {!showCategories && (
-                  <Text style={[styles.sectionTitle, { color: theme.colors.textMuted, marginLeft: 8 }]}>
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.sectionTitle, { color: theme.colors.textMuted, marginLeft: 8, flexShrink: 1 }]}
+                  >
                     {activeCategories.find((c) => c.id === selectedCategoryId)?.name || ''}
                   </Text>
                 )}
@@ -665,14 +673,48 @@ export const AddTransactionModal: React.FC = () => {
                   style={{ marginLeft: 6 }}
                 />
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => navigation.navigate('CategoryFormModal')}>
-                <Text style={[styles.addNewText, { color: theme.colors.primary }]}>{t.addCategory}</Text>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('CategoryFormModal')}
+                accessibilityLabel={t.addCategory}
+                style={[
+                  styles.roundAddBtn,
+                  {
+                    backgroundColor: theme.colors.primary,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
+              >
+                <Ionicons name="add" size={20} color="#121212" />
               </TouchableOpacity>
             </View>
 
             {showCategories && (
+            <View>
+              <View
+                style={[
+                  styles.catSearchBox,
+                  {
+                    backgroundColor: theme.colors.surface,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
+              >
+                <Ionicons name="search" size={16} color={theme.colors.textMuted} style={{ marginRight: 6 }} />
+                <TextInput
+                  placeholder={language === 'id' ? 'Cari kategori...' : 'Search category...'}
+                  placeholderTextColor={theme.colors.textMuted}
+                  value={categorySearch}
+                  onChangeText={setCategorySearch}
+                  style={[styles.catSearchInput, { color: theme.colors.text }]}
+                />
+                {categorySearch ? (
+                  <TouchableOpacity onPress={() => setCategorySearch('')}>
+                    <Ionicons name="close-circle" size={18} color={theme.colors.textMuted} />
+                  </TouchableOpacity>
+                ) : null}
+              </View>
             <View style={styles.catGrid}>
-              {activeCategories.map((cat) => {
+              {filteredCategories.map((cat) => {
                 const isSelected = selectedCategoryId === cat.id;
                 return (
                   <TouchableOpacity
@@ -705,6 +747,12 @@ export const AddTransactionModal: React.FC = () => {
                   </TouchableOpacity>
                 );
               })}
+            </View>
+            {filteredCategories.length === 0 && (
+              <Text style={[styles.sectionTitle, { color: theme.colors.textMuted, marginTop: 10 }]}>
+                {language === 'id' ? 'Tidak ada kategori yang cocok.' : 'No matching category.'}
+              </Text>
+            )}
             </View>
             )}
           </NeoCard>
@@ -1063,6 +1111,30 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
     marginTop: 6,
+  },
+  roundAddBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 8,
+  },
+  catSearchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    marginTop: 4,
+  },
+  catSearchInput: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: '600',
+    padding: 0,
   },
   catGridItem: {
     width: '30.8%',

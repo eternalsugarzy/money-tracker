@@ -6,6 +6,7 @@ import {
   FlatList,
   TouchableOpacity,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,6 +16,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useAppData } from '../../context/AppDataContext';
 import { FilterBar } from '../../components/transactions/FilterBar';
 import { TransactionItem } from '../../components/transactions/TransactionItem';
+import { SwipeableTransactionRow } from '../../components/transactions/SwipeableTransactionRow';
 import { NeoCard } from '../../components/common/NeoCard';
 import { formatCurrency, formatDetailedDateHeader, formatDateLabel } from '../../utils/formatters';
 import {
@@ -23,7 +25,7 @@ import {
   TransactionType,
   TransactionFilterOptions,
 } from '../../types';
-import { getTransactions } from '../../database/transactionRepo';
+import { getTransactions, deleteTransaction } from '../../database/transactionRepo';
 
 interface DayGroup {
   dateKey: string;
@@ -166,6 +168,30 @@ export const TransactionsScreen: React.FC = () => {
     } finally {
       setRefreshing(false);
     }
+  };
+
+  // Swipe actions on a transaction row: left = edit, right = delete.
+  const handleEditTx = (tx: Transaction) => {
+    navigation.navigate('AddModal', { editTransaction: tx });
+  };
+
+  const handleDeleteTx = (tx: Transaction) => {
+    Alert.alert(
+      language === 'id' ? 'Hapus Transaksi' : 'Delete Transaction',
+      t.deleteTxConfirm,
+      [
+        { text: t.cancel, style: 'cancel' },
+        {
+          text: t.delete,
+          style: 'destructive',
+          onPress: async () => {
+            await deleteTransaction(tx.id);
+            await refreshData();
+            await fetchTransactions();
+          },
+        },
+      ]
+    );
   };
 
   const handleToggleCategory = (catId: string) => {
@@ -410,12 +436,17 @@ export const TransactionsScreen: React.FC = () => {
             <View style={styles.dayItemsContainer}>
               {day.items.map((tx, idx) => (
                 <View key={tx.id}>
-                  <TransactionItem
-                    transaction={tx}
-                    onPress={(item) =>
-                      navigation.navigate('TransactionDetail', { transactionId: item.id })
-                    }
-                  />
+                  <SwipeableTransactionRow
+                    onEdit={() => handleEditTx(tx)}
+                    onDelete={() => handleDeleteTx(tx)}
+                  >
+                    <TransactionItem
+                      transaction={tx}
+                      onPress={(item) =>
+                        navigation.navigate('TransactionDetail', { transactionId: item.id })
+                      }
+                    />
+                  </SwipeableTransactionRow>
                   {idx < day.items.length - 1 && (
                     <View style={[styles.itemDivider, { backgroundColor: theme.colors.border }]} />
                   )}
